@@ -1,14 +1,26 @@
 {
   "id": "studio.answer-tape",
   "name": "胶带",
-  "description": "在白板工具中用胶带框住 PDF 上的答案。做完点一条揭晓，再点盖回。胶带留在当前白板。",
-  "version": "1.0.0",
-  "minSdkVersion": "1.2.0",
+  "description": "在白板上盖住答案，点按胶带揭开或盖回。支持普通白板和 PDF 背景，胶带保存在本机。",
+  "version": "1.1.0",
+  "minSdkVersion": "1.3.0",
   "platforms": ["windows"],
   "permissions": ["whiteboard.activate"],
   "network": {"enabled": false},
-  "views": [{"id": "main", "entry": "index.html"}],
+  "views": [],
   "contributions": [
-    {"id": "tape", "slot": "whiteboard.tool", "title": "胶带", "view": "main"}
+    {
+      "id": "tape",
+      "slot": "whiteboard.tool",
+      "title": "胶带",
+      "tool": {
+        "icon": "tape",
+        "tooltip": "胶带",
+        "help": "拖框盖住答案，点按胶带揭开或盖回。再次点击工具图标可打开设置。",
+        "defaults": {"color": "#A34B3C", "pattern": "stripe", "label": "揭晓"},
+        "colors": ["#A34B3C", "#416653", "#445A79", "#825C2D", "#735571"],
+        "patterns": ["solid", "stripe", "dot"]
+      }
+    }
   ]
 }
