@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>数学练习 · 胶带验收样卷</title>
+  <style>
+    @page { size: A4; margin: 0; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: #292b27;
+      font-family: 'Microsoft YaHei', 'Microsoft YaHei UI', sans-serif;
+      print-color-adjust: exact;
+    }
+    .page {
+      width: 210mm;
+      height: 297mm;
+      display: flex;
+      flex-direction: column;
+      padding: 17mm 19mm 15mm;
+      background: #fffefa;
+      break-after: page;
+    }
+    .page:last-child { break-after: auto; }
+    h1, h2, p { margin: 0; }
+    .kicker { color: #9d4433; font-size: 11pt; font-weight: 700; letter-spacing: .12em; }
+    h1 { font-size: 27pt; margin-top: 2mm; font-weight: 750; }
+    .lead { color: #56584f; margin-top: 3mm; font-size: 11pt; }
+    .name { margin-top: 7mm; color: #55594f; font-size: 10pt; }
+    .name span { display: inline-block; min-width: 32mm; border-bottom: 1px solid #a9aa9d; margin-right: 8mm; }
+    header { border-top: 2mm solid #a34b3c; padding-top: 5mm; margin-bottom: 9mm; }
+    h2 { margin-bottom: 2mm; font-size: 15pt; }
+    .sheet { width: 100%; border-collapse: collapse; margin-bottom: 8mm; table-layout: fixed; }
+    .sheet col:last-child { width: 45mm; }
+    th { background: #ecece1; color: #4f5145; text-align: left; font-size: 9.5pt; font-weight: 750; }
+    th, td { padding: 3mm 4mm; }
+    td { height: 15mm; vertical-align: middle; border-bottom: 1px solid #d5d5c7; }
+    td + td, th + th { border-left: 1px solid #d5d5c7; }
+    td:first-child { font-size: 12pt; }
+    .math { font: 16pt 'Cambria Math', Cambria, serif; }
+    .number { display: inline-block; min-width: 9mm; font: 700 8pt 'Segoe UI', sans-serif; color: #726b60; }
+    .answer { color: #863e30; text-align: center; font-weight: 700; }
+    td.answer { font-size: 13pt; }
+    .guide { color: #56584f; font-size: 10pt; line-height: 1.75; margin-top: 4mm; }
+    .word { margin-bottom: 5mm; }
+    .word p { font-size: 12pt; margin-top: 1mm; }
+    .work { height: 10mm; border-bottom: 1px solid #d5d5c7; }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 2mm;
+      border-top: 1px solid #b7b6a7;
+      color: #66685c;
+      font-size: 9pt;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article class="page">
+      <header>
+        <p class="kicker">数学练习</p>
+        <h1>基础运算</h1>
+        <p class="lead">用胶带分别盖住右栏的答案，算完一题再揭开一条。</p>
+        <p class="name">姓名 <span></span> 日期 <span></span></p>
+      </header>
+
+      <section aria-labelledby="mental-math">
+        <h2 id="mental-math">口算</h2>
+        <table class="sheet">
+          <colgroup><col><col></colgroup>
+          <thead><tr><th scope="col">题目</th><th scope="col" class="answer">参考答案</th></tr></thead>
+          <tbody>
+            <tr><td><span class="number">01</span><span class="math">38 + 47 =</span></td><td class="answer">85</td></tr>
+            <tr><td><span class="number">02</span><span class="math">124 − 59 =</span></td><td class="answer">65</td></tr>
+            <tr><td><span class="number">03</span><span class="math">13 × 7 =</span></td><td class="answer">91</td></tr>
+            <tr><td><span class="number">04</span><span class="math">144 ÷ 12 =</span></td><td class="answer">12</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section aria-labelledby="fractions">
+        <h2 id="fractions">分数与小数</h2>
+        <table class="sheet">
+          <colgroup><col><col></colgroup>
+          <thead><tr><th scope="col">题目</th><th scope="col" class="answer">参考答案</th></tr></thead>
+          <tbody>
+            <tr><td><span class="number">05</span><span class="math">3/8 + 1/4 =</span></td><td class="answer">5/8</td></tr>
+            <tr><td><span class="number">06</span><span class="math">2.75 + 1.6 =</span></td><td class="answer">4.35</td></tr>
+            <tr><td><span class="number">07</span>把 <span class="math">0.375</span> 化成最简分数。</td><td class="answer">3/8</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <p class="guide">练习后，试试点回其中一条，再把当前白板上的胶带全部盖回。</p>
+      <footer><span>胶带 · 数学练习</span><span>1 / 2</span></footer>
+    </article>
+
+    <article class="page">
+      <header>
+        <p class="kicker">数学练习</p>
+        <h1>方程与应用</h1>
+        <p class="lead">先写思路，再核对方程的解或应用题的结果。</p>
+      </header>
+      <section aria-labelledby="equations">
+        <h2 id="equations">求 x 的值</h2>
+        <table class="sheet">
+          <colgroup><col><col></colgroup>
+          <thead><tr><th scope="col">方程</th><th scope="col" class="answer">参考答案</th></tr></thead>
+          <tbody>
+            <tr><td><span class="number">08</span><span class="math">3x + 7 = 31</span></td><td class="answer">x = 8</td></tr>
+            <tr><td><span class="number">09</span><span class="math">5(x − 2) = 35</span></td><td class="answer">x = 9</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section aria-labelledby="problems">
+        <h2 id="problems">应用题</h2>
+        <div class="word">
+          <p><span class="number">10</span>一个长方形的周长是 42 厘米，长 12 厘米。求它的面积。</p>
+          <div class="work"></div>
+        </div>
+        <div class="word">
+          <p><span class="number">11</span>一本书有 180 页，前三天各读 28 页。剩下的平均分两天读完，每天要读多少页？</p>
+          <div class="work"></div>
+        </div>
+        <div class="word">
+          <p><span class="number">12</span>把 2.4 升果汁均分到 6 个杯子里。每杯多少毫升？</p>
+          <div class="work"></div>
+        </div>
+        <table class="sheet">
+          <colgroup><col><col></colgroup>
+          <thead><tr><th scope="col">应用题</th><th scope="col" class="answer">参考答案</th></tr></thead>
+          <tbody>
+            <tr><td><span class="number">10</span>长方形的面积</td><td class="answer">108 平方厘米</td></tr>
+            <tr><td><span class="number">11</span>每天读的页数</td><td class="answer">48 页</td></tr>
+            <tr><td><span class="number">12</span>每杯的果汁量</td><td class="answer">400 毫升</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <footer><span>胶带 · 数学练习</span><span>2 / 2</span></footer>
+    </article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>胶带</title>
+  <script>document.documentElement.toggleAttribute('data-standalone', !window.lionote);</script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: var(--ln-bg, light-dark(#f5f2eb, #1d1c1a));
+      --surface: var(--ln-panel, light-dark(#fffdf8, #292723));
+      --text: var(--ln-text, light-dark(#2d2b24, #f4eee1));
+      --border: color-mix(in srgb, var(--ln-border, var(--text)) 24%, var(--surface));
+      --muted: color-mix(in srgb, var(--text) 73%, var(--surface));
+      --accent: light-dark(#9d4433, #f2a38e);
+      --accent-wash: color-mix(in srgb, var(--accent) 9%, var(--surface));
+      --paper: light-dark(#fffdf2, #3a3429);
+      --paper-ink: light-dark(#3c3830, #f2e7d1);
+      --paper-subtle: light-dark(#6d6453, #c0b299);
+      --paper-rule: light-dark(#e4dbc6, #554938);
+      --tape-color: #A34B3C;
+      --stripe: repeating-linear-gradient(135deg, transparent 0 5px, #ffffff21 5px 7px);
+      --dot: radial-gradient(circle, #ffffff48 0 1px, transparent 1.3px) 0 0 / 7px 7px;
+      --tape-pattern: var(--stripe);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden], :root[data-standalone] .host-only, :root:not([data-standalone]) .standalone-only { display: none !important; }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font: var(--ln-size, 14px)/1.5 var(--ln-font, 'Segoe UI', 'Microsoft YaHei UI', system-ui), sans-serif;
+    }
+
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:disabled { cursor: default; }
+    button:focus-visible, .paper:focus-visible {
+      outline: 2px solid var(--ln-accent, var(--accent));
+      outline-offset: 2px;
+    }
+
+    .page { max-width: 540px; margin: 0 auto; padding: 24px clamp(14px, 3.5vw, 30px); }
+    :root[data-standalone] .page { max-width: 1030px; }
+    .hero { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; }
+    .brand {
+      flex: 0 0 48px;
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: #a34b3c;
+      box-shadow: inset 0 1px 0 #ffffff42, 0 3px 8px #6c3b292a;
+    }
+    .brand::before {
+      content: '';
+      width: 29px;
+      height: 13px;
+      background: repeating-linear-gradient(135deg, #fff0d4 0 3px, #e6b8a4 3px 4px);
+      transform: rotate(-21deg);
+      clip-path: polygon(5% 0, 100% 0, 95% 22%, 100% 50%, 95% 76%, 100% 100%, 0 100%, 5% 77%, 0 50%, 5% 23%, 0 0);
+    }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(24px, 4vw, 31px); font-weight: 740; letter-spacing: -.035em; line-height: 1.2; }
+    .hero p { margin-top: 4px; color: var(--muted); }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+    :root[data-standalone] .layout { grid-template-columns: minmax(250px, .82fr) minmax(0, 1.27fr); gap: 16px; }
+    .panel {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: 0 3px 9px #2a170b08;
+    }
+    .configure { padding: 16px; }
+    h2 { font-size: 16px; font-weight: 700; line-height: 1.4; }
+    .subtext { margin-top: 4px; color: var(--muted); font-size: 12px; }
+
+    .style-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+    .style-view, .pattern-sample, .swatch, .tape {
+      background-color: var(--color, var(--tape-color));
+      background-image: var(--pattern, var(--tape-pattern));
+    }
+    .style-view {
+      display: grid;
+      place-items: center;
+      min-width: 76px;
+      padding: 5px 9px;
+      border-radius: 3px;
+      box-shadow: inset 0 0 0 1px #0002;
+      color: #fff;
+      font-size: 10px;
+      letter-spacing: .18em;
+      font-weight: 650;
+    }
+
+    .colors { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .color-choice {
+      width: 33px;
+      height: 33px;
+      padding: 4px;
+      border: 1px solid transparent;
+      border-radius: 100%;
+      background: transparent;
+    }
+    .swatch { display: block; width: 100%; height: 100%; border-radius: 100%; background-image: none; }
+    .color-choice[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); }
+    .color-choice:hover { border-color: var(--accent); }
+
+    .patterns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .pattern-choice, .demo-mode, .text-button {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      font-size: 12px;
+      min-height: 34px;
+    }
+    .pattern-choice { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 4px; }
+    .pattern-sample { display: block; width: 15px; height: 12px; border-radius: 2px; flex: none; }
+    .pattern-choice:hover, .pattern-choice[aria-pressed="true"],
+    .demo-mode:hover, .demo-mode[aria-pressed="true"], .text-button:hover:not(:disabled) {
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 58%, var(--border));
+      background: var(--accent-wash);
+    }
+
+    .host-guide { margin: 16px 0 9px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .host-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .host-action {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 40px;
+      padding: 5px 2px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 650;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .host-action[data-mode="draw"] {
+      grid-column: 1 / -1;
+      gap: 8px;
+      background: #a34b3c;
+      color: #fff;
+      border-color: #a34b3c;
+      font-size: 14px;
+    }
+    .host-action:hover:not(:disabled) { background: var(--accent-wash); border-color: var(--accent); }
+    .host-action[data-mode="draw"]:hover:not(:disabled) { background: #893c30; }
+    .host-action:disabled { opacity: .65; }
+    .icon { width: 14px; height: 14px; flex: 0 0 14px; display: inline-grid; place-items: center; }
+    .icon-draw::before { content: ''; width: 10px; height: 9px; border: 1.5px dashed; border-radius: 2px; }
+    .icon-practice::before { content: ''; width: 11px; height: 7px; border: 1.5px solid; border-radius: 70% 35%; transform: rotate(-15deg); box-shadow: inset 0 0 0 2px var(--surface), inset 0 0 0 7px currentColor; }
+    .icon-erase::before { content: ''; width: 10px; height: 7px; border: 1.5px solid; border-radius: 2px; transform: rotate(-35deg); background: linear-gradient(90deg, transparent 57%, currentColor 57% 69%, transparent 69%); }
+    .icon-cover { font-size: 18px; font-weight: 500; line-height: 1; }
+    #host-status { margin-top: 9px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+    #host-status[data-error] { color: var(--accent); }
+
+    .demo { padding: 16px; }
+    .demo-heading, .demo-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .demo-heading .text-button { white-space: nowrap; }
+    .text-button { padding: 4px 8px; color: var(--muted); }
+    .text-button:disabled { opacity: .55; }
+    .demo-tools { display: flex; flex-wrap: wrap; gap: 5px; margin: 12px 0 9px; }
+    .demo-mode { padding: 4px 9px; }
+    #demo-hint { color: var(--muted); font-size: 12px; margin-bottom: 8px; min-height: 1.5em; }
+
+    .paper {
+      position: relative;
+      isolation: isolate;
+      height: clamp(228px, 33vw, 310px);
+      overflow: hidden;
+      border: 1px solid var(--paper-rule);
+      border-radius: 4px 13px 5px 5px;
+      background:
+        linear-gradient(90deg, transparent 5.7%, var(--paper-rule) 5.7% calc(5.7% + 1px), transparent calc(5.7% + 1px)),
+        var(--paper);
+      box-shadow: 0 2px 0 var(--paper-rule), 0 4px 0 -1px var(--paper), 0 5px 0 -1px var(--paper-rule);
+      color: var(--paper-ink);
+      user-select: none;
+    }
+    .paper[data-mode="draw"] { cursor: crosshair; touch-action: none; }
+    .paper[data-mode="erase"] .tape { cursor: crosshair; }
+    .paper[data-mode="draw"] .tape { pointer-events: none; }
+    .sheet-head { position: absolute; top: 7%; left: 10%; right: 7%; pointer-events: none; }
+    .sheet-head h3 { margin: 0; font-family: 'Microsoft YaHei UI', var(--ln-font, sans-serif); font-size: clamp(16px, 2.6vw, 22px); line-height: 1.3; letter-spacing: .035em; }
+    .sheet-head p { margin-top: 4px; padding-bottom: 5px; color: var(--paper-subtle); font-size: 11px; border-bottom: 1px solid var(--paper-rule); }
+    .sheet-line {
+      position: absolute;
+      top: var(--line);
+      left: 10%;
+      right: 7%;
+      height: 17%;
+      border-bottom: 1px solid var(--paper-rule);
+      pointer-events: none;
+      font: clamp(17px, 2.7vw, 24px)/1 'Cambria Math', Cambria, Georgia, serif;
+    }
+    .equation, .answer {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      height: 100%;
+      white-space: nowrap;
+    }
+    .equation { gap: 8px; }
+    .equation small { color: var(--paper-subtle); font: 600 10px/1 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums; }
+    .answer { left: 64.5%; color: var(--paper-ink); }
+    .sheet-foot {
+      position: absolute;
+      bottom: 4%;
+      right: 7%;
+      color: var(--paper-subtle);
+      font-size: 10px;
+      pointer-events: none;
+    }
+    .tape, .selection {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: var(--width);
+      height: var(--height);
+    }
+    .tape {
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid #0002;
+      border-radius: 4px;
+      box-shadow: 0 2px 2px #39251d25;
+      color: #fff;
+      font-size: 10px;
+      letter-spacing: .12em;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .tape:hover:not([data-revealed]) { box-shadow: inset 0 0 0 1px #fffa, 0 2px 2px #39251d25; }
+    .tape[data-revealed] {
+      border: 1px dashed var(--color, var(--tape-color));
+      background: transparent;
+      box-shadow: none;
+      color: transparent;
+    }
+    .tape[data-revealed]:hover { background: color-mix(in srgb, var(--color, var(--tape-color)) 9%, transparent); }
+    .selection {
+      z-index: 2;
+      border: 1px dashed var(--tape-color);
+      border-radius: 4px;
+      pointer-events: none;
+      background: color-mix(in srgb, var(--tape-color) 20%, transparent);
+    }
+    .demo-footer { margin-top: 13px; color: var(--muted); font-size: 11px; }
+
+    @media (max-width: 630px) {
+      :root[data-standalone] .layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .page { padding-block: 16px; }
+      .hero { margin-bottom: 15px; }
+      .paper { height: clamp(228px, 62vw, 285px); }
+    }
+    @media (max-width: 340px) {
+      .page { padding-inline: 10px; }
+      .configure, .demo { padding: 12px; }
+      .hero p { font-size: 12px; }
+      .host-action:not([data-mode="draw"]) .icon { display: none; }
+      .sheet-line { font-size: 16px; }
+      .equation { gap: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="brand" aria-hidden="true"></div>
+      <div>
+        <h1>胶带</h1>
+        <p class="host-only">给当前手写白板添加可揭开的遮挡。</p>
+        <p class="standalone-only">仅为演示，实际在 Lionote 的「手写/白板」使用。</p>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="panel configure" aria-labelledby="appearance-heading">
+        <div class="style-row">
+          <h2 id="appearance-heading">胶带样式</h2>
+          <span class="style-view" aria-hidden="true">揭晓</span>
+        </div>
+        <div class="colors" role="group" aria-label="颜色">
+          <button type="button" class="color-choice" aria-label="砖红" title="砖红" aria-pressed="true" data-color="#A34B3C" style="--color:#A34B3C"><span class="swatch"></span></button>
+          <button type="button" class="color-choice" aria-label="松绿" title="松绿" aria-pressed="false" data-color="#416653" style="--color:#416653"><span class="swatch"></span></button>
+          <button type="button" class="color-choice" aria-label="靛蓝" title="靛蓝" aria-pressed="false" data-color="#445A79" style="--color:#445A79"><span class="swatch"></span></button>
+          <button type="button" class="color-choice" aria-label="赭金" title="赭金" aria-pressed="false" data-color="#825C2D" style="--color:#825C2D"><span class="swatch"></span></button>
+          <button type="button" class="color-choice" aria-label="烟紫" title="烟紫" aria-pressed="false" data-color="#735571" style="--color:#735571"><span class="swatch"></span></button>
+        </div>
+        <div class="patterns" role="group" aria-label="纹样">
+          <button type="button" class="pattern-choice" aria-pressed="false" data-pattern="solid"><span class="pattern-sample" style="--pattern:none"></span>纯色</button>
+          <button type="button" class="pattern-choice" aria-pressed="true" data-pattern="stripe"><span class="pattern-sample" style="--pattern:var(--stripe)"></span>斜纹</button>
+          <button type="button" class="pattern-choice" aria-pressed="false" data-pattern="dot"><span class="pattern-sample" style="--pattern:var(--dot)"></span>圆点</button>
+        </div>
+
+        <div class="host-only">
+          <p class="subtext host-guide" id="host-guide">确认后回到当前手写白板。拖框盖住答案，点击胶带揭开或盖回。</p>
+          <div class="host-actions" role="group" aria-label="应用到当前白板">
+            <button type="button" class="host-action" data-mode="draw" aria-describedby="host-guide" disabled><span class="icon icon-draw" aria-hidden="true"></span>框选遮挡</button>
+            <button type="button" class="host-action" data-mode="practice" disabled><span class="icon icon-practice" aria-hidden="true"></span>逐条揭晓</button>
+            <button type="button" class="host-action" data-mode="erase" disabled><span class="icon icon-erase" aria-hidden="true"></span>移除胶带</button>
+            <button type="button" class="host-action" data-mode="coverAll" disabled><span class="icon icon-cover" aria-hidden="true">↺</span>全部盖回</button>
+          </div>
+          <p id="host-status" role="status">正在连接 Lionote…</p>
+        </div>
+      </section>
+
+      <template id="demo-template">
+        <section class="panel demo" aria-labelledby="demo-heading">
+          <header class="demo-heading">
+            <div>
+              <h2 id="demo-heading">纸上试一试</h2>
+            </div>
+            <button type="button" class="text-button" id="demo-reset">重置练习</button>
+          </header>
+
+          <div class="demo-tools" role="group" aria-label="练习纸工具">
+            <button type="button" class="demo-mode" data-demo-mode="practice" aria-pressed="true">揭晓</button>
+            <button type="button" class="demo-mode" data-demo-mode="draw" aria-pressed="false">框选</button>
+            <button type="button" class="demo-mode" data-demo-mode="erase" aria-pressed="false">移除</button>
+            <button type="button" class="text-button" id="demo-cover-all" disabled>全部盖回</button>
+          </div>
+          <p id="demo-hint">点一条胶带揭晓，再点一次盖回。</p>
+
+          <div class="paper" id="demo-paper" data-mode="practice" role="group" aria-label="口算热身练习纸" aria-describedby="demo-hint">
+            <div class="sheet-head">
+              <h3>口算热身</h3>
+              <p>算出结果，再核对答案。</p>
+            </div>
+            <div class="sheet-line" style="--line:29.5%">
+              <span class="equation"><small>01</small> 14 + 27 =</span><span class="answer" data-answer="1">41</span>
+            </div>
+            <div class="sheet-line" style="--line:48.5%">
+              <span class="equation"><small>02</small> 9 × 8 =</span><span class="answer" data-answer="2">72</span>
+            </div>
+            <div class="sheet-line" style="--line:67.5%">
+              <span class="equation"><small>03</small> 96 ÷ 12 =</span><span class="answer" data-answer="3">8</span>
+            </div>
+            <span class="sheet-foot">基础运算</span>
+            <div class="selection" id="demo-selection" hidden></div>
+          </div>
+          <footer class="demo-footer">
+            <p id="demo-status" role="status"></p>
+          </footer>
+        </section>
+      </template>
+    </div>
+  </main>
+
+  <script>
+    const root = document.documentElement;
+    const colorButtons = Array.from(document.querySelectorAll('[data-color]'));
+    const patternButtons = Array.from(document.querySelectorAll('[data-pattern]'));
+    const appearance = {color: '#A34B3C', pattern: 'stripe', label: '揭晓'};
+    const patterns = {solid: 'none', stripe: 'var(--stripe)', dot: 'var(--dot)'};
+
+    function setPressed(buttons, key, value) {
+      for (const button of buttons) {
+        button.setAttribute('aria-pressed', String(button.dataset[key] === value));
+      }
+    }
+
+    for (const button of colorButtons) {
+      button.addEventListener('click', () => {
+        appearance.color = button.dataset.color;
+        setPressed(colorButtons, 'color', appearance.color);
+        root.style.setProperty('--tape-color', appearance.color);
+      });
+    }
+    for (const button of patternButtons) {
+      button.addEventListener('click', () => {
+        appearance.pattern = button.dataset.pattern;
+        setPressed(patternButtons, 'pattern', appearance.pattern);
+        root.style.setProperty('--tape-pattern', patterns[appearance.pattern]);
+      });
+    }
+
+    function startHost() {
+      const modeButtons = Array.from(document.querySelectorAll('.host-action'));
+      const hostStatus = document.getElementById('host-status');
+      let bridgeReady = false;
+      let pending = false;
+
+      function updateHostButtons() {
+        for (const button of modeButtons) button.disabled = !bridgeReady || pending;
+      }
+
+      function showHostStatus(message, error = false) {
+        hostStatus.textContent = message;
+        hostStatus.toggleAttribute('data-error', error);
+        hostStatus.hidden = !message;
+      }
+
+      async function connectHost() {
+        try {
+          await window.lionote.ready;
+          bridgeReady = true;
+          showHostStatus('');
+        } catch (error) {
+          showHostStatus(error?.message || '暂时无法连接 Lionote。', true);
+        }
+        updateHostButtons();
+      }
+
+      async function activate(mode) {
+        if (!bridgeReady || pending) return;
+        pending = true;
+        updateHostButtons();
+        showHostStatus('正在切换白板工具…');
+        try {
+          const applied = await window.lionote.call('whiteboard.activate', {mode, ...appearance});
+          if (applied !== true) throw new Error('白板工具未能切换，请重试。');
+          showHostStatus('已应用到当前白板。');
+        } catch (error) {
+          showHostStatus(error?.message || '白板工具未能切换，请重试。', true);
+        } finally {
+          pending = false;
+          updateHostButtons();
+        }
+      }
+
+      for (const button of modeButtons) button.addEventListener('click', () => activate(button.dataset.mode));
+      connectHost();
+    }
+
+    function startDemo() {
+      const template = document.getElementById('demo-template');
+      template.replaceWith(template.content.cloneNode(true));
+      const demoButtons = Array.from(document.querySelectorAll('[data-demo-mode]'));
+      const paper = document.getElementById('demo-paper');
+      const selection = document.getElementById('demo-selection');
+      const hint = document.getElementById('demo-hint');
+      const demoStatus = document.getElementById('demo-status');
+      const demoCoverAll = document.getElementById('demo-cover-all');
+      const answers = Array.from(paper.querySelectorAll('[data-answer]'));
+      const modeHints = {
+        practice: '点一条胶带揭晓，再点一次盖回。',
+        draw: '在练习纸上拖出方框，盖住选中的区域。',
+        erase: '点一条胶带移除它。',
+      };
+      const presets = [
+        {id: 1, rect: {x: .594, y: .320, width: .301, height: .12}},
+        {id: 2, rect: {x: .594, y: .510, width: .274, height: .12}},
+        {id: 3, rect: {x: .594, y: .700, width: .310, height: .12}},
+      ];
+      let demoMode = 'practice';
+      let tapes = [];
+      let nextTapeId = 4;
+      let drag = null;
+
+      function placeBox(element, rect) {
+        element.style.setProperty('--x', rect.x * 100 + '%');
+        element.style.setProperty('--y', rect.y * 100 + '%');
+        element.style.setProperty('--width', rect.width * 100 + '%');
+        element.style.setProperty('--height', rect.height * 100 + '%');
+      }
+
+      function labelTape(tape) {
+        const name = tape.sample ? '第 ' + tape.id + ' 题胶带' : '自选胶带 ' + (tape.id - 3);
+        tape.element.setAttribute('aria-label', demoMode === 'erase' ? '移除' + name : name);
+        if (demoMode === 'practice') tape.element.setAttribute('aria-pressed', String(tape.revealed));
+        else tape.element.removeAttribute('aria-pressed');
+        tape.element.tabIndex = demoMode === 'draw' ? -1 : 0;
+        tape.element.toggleAttribute('data-revealed', tape.revealed);
+      }
+
+      function refreshDemoStatus() {
+        const shown = tapes.filter(tape => tape.revealed).length;
+        demoStatus.textContent = tapes.length ? tapes.length + ' 条胶带 · ' + shown + ' 条已揭开' : '练习纸上没有胶带';
+        demoCoverAll.disabled = shown === 0;
+        for (const answer of answers) {
+          const bounds = answer.getBoundingClientRect();
+          const covered = tapes.some(tape => {
+            if (tape.revealed) return false;
+            const box = tape.element.getBoundingClientRect();
+            return box.left < bounds.right && box.right > bounds.left &&
+              box.top < bounds.bottom && box.bottom > bounds.top;
+          });
+          if (covered) answer.setAttribute('aria-hidden', 'true');
+          else answer.removeAttribute('aria-hidden');
+        }
+      }
+
+      function addTape(id, rect, sample = false) {
+        const element = document.createElement('button');
+        element.className = 'tape';
+        element.type = 'button';
+        element.dataset.tapeId = id;
+        element.textContent = appearance.label;
+        const tape = {id, sample, element, revealed: false};
+        if (!sample) {
+          element.style.setProperty('--color', appearance.color);
+          element.style.setProperty('--pattern', patterns[appearance.pattern]);
+        }
+        placeBox(element, rect);
+        labelTape(tape);
+        element.addEventListener('click', event => {
+          if (demoMode === 'practice') {
+            tape.revealed = !tape.revealed;
+            labelTape(tape);
+          } else if (demoMode === 'erase') {
+            tapes = tapes.filter(item => item !== tape);
+            element.remove();
+            if (event.detail === 0) document.querySelector('[data-demo-mode="erase"]').focus();
+          }
+          refreshDemoStatus();
+        });
+        tapes.push(tape);
+        paper.insertBefore(element, selection);
+      }
+
+      function selectDemoMode(mode) {
+        stopDrag();
+        demoMode = mode;
+        paper.dataset.mode = mode;
+        setPressed(demoButtons, 'demoMode', mode);
+        hint.textContent = modeHints[mode];
+        for (const tape of tapes) labelTape(tape);
+      }
+
+      function resetDemo() {
+        for (const tape of tapes) tape.element.remove();
+        tapes = [];
+        nextTapeId = 4;
+        selectDemoMode('practice');
+        for (const {id, rect} of presets) addTape(id, rect, true);
+        refreshDemoStatus();
+      }
+
+      for (const button of demoButtons) button.addEventListener('click', () => selectDemoMode(button.dataset.demoMode));
+      document.getElementById('demo-reset').addEventListener('click', resetDemo);
+      demoCoverAll.addEventListener('click', () => {
+        if (document.activeElement === demoCoverAll) demoButtons[0].focus();
+        for (const tape of tapes) {
+          tape.revealed = false;
+          labelTape(tape);
+        }
+        refreshDemoStatus();
+      });
+
+      function paperPoint(event) {
+        const bounds = paper.getBoundingClientRect();
+        return {
+          x: Math.max(0, Math.min(1, (event.clientX - bounds.left - paper.clientLeft) / paper.clientWidth)),
+          y: Math.max(0, Math.min(1, (event.clientY - bounds.top - paper.clientTop) / paper.clientHeight)),
+        };
+      }
+
+      function rectangleBetween(start, end) {
+        return {
+          x: Math.min(start.x, end.x),
+          y: Math.min(start.y, end.y),
+          width: Math.abs(start.x - end.x),
+          height: Math.abs(start.y - end.y),
+        };
+      }
+
+      function stopDrag() {
+        if (!drag) return;
+        const {pointerId} = drag;
+        drag = null;
+        selection.hidden = true;
+        if (paper.hasPointerCapture(pointerId)) paper.releasePointerCapture(pointerId);
+      }
+
+      paper.addEventListener('pointerdown', event => {
+        if (demoMode !== 'draw' || event.button !== 0 || drag) return;
+        const start = paperPoint(event);
+        paper.setPointerCapture(event.pointerId);
+        drag = {pointerId: event.pointerId, start};
+        placeBox(selection, rectangleBetween(start, start));
+        selection.hidden = false;
+        event.preventDefault();
+      });
+      paper.addEventListener('pointermove', event => {
+        if (drag?.pointerId === event.pointerId) placeBox(selection, rectangleBetween(drag.start, paperPoint(event)));
+      });
+      paper.addEventListener('pointerup', event => {
+        if (drag?.pointerId !== event.pointerId) return;
+        const rect = rectangleBetween(drag.start, paperPoint(event));
+        stopDrag();
+        if (rect.width * paper.clientWidth < 12 || rect.height * paper.clientHeight < 12) return;
+        addTape(nextTapeId++, rect);
+        refreshDemoStatus();
+      });
+      for (const eventName of ['pointercancel', 'lostpointercapture']) {
+        paper.addEventListener(eventName, event => {
+          if (drag?.pointerId === event.pointerId) stopDrag();
+        });
+      }
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && drag) {
+          event.stopPropagation();
+          stopDrag();
+        }
+      });
+      window.addEventListener('resize', refreshDemoStatus);
+
+      resetDemo();
+    }
+
+    if (root.hasAttribute('data-standalone')) startDemo();
+    else startHost();
+  </script>
+</body>
+</html>

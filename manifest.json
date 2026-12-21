@@ -1,0 +1,14 @@
+{
+  "id": "studio.answer-tape",
+  "name": "胶带",
+  "description": "在白板工具中用胶带框住 PDF 上的答案。做完点一条揭晓，再点盖回。胶带留在当前白板。",
+  "version": "1.0.0",
+  "minSdkVersion": "1.2.0",
+  "platforms": ["windows"],
+  "permissions": ["whiteboard.activate"],
+  "network": {"enabled": false},
+  "views": [{"id": "main", "entry": "index.html"}],
+  "contributions": [
+    {"id": "tape", "slot": "whiteboard.tool", "title": "胶带", "view": "main"}
+  ]
+}
